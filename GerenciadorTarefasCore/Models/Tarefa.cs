@@ -15,7 +15,7 @@ namespace GerenciadorTarefasCore.Models
 
         }
 
-        public Tarefa(string titulo, string descricao, DateTime dataPrazo, int usuarioId, int projetoId)
+        public Tarefa(string titulo, string descricao, DateTime dataPrazo, string usuarioId, int projetoId)
         {
             if(string.IsNullOrWhiteSpace(titulo))
             {
@@ -27,12 +27,7 @@ namespace GerenciadorTarefasCore.Models
                 throw new ArgumentNullException(nameof(descricao), "A descrição da tarefa é obrigatória.");
             }
 
-            if(usuarioId < 0)
-            {
-                throw new ArgumentNullException(nameof(usuarioId), "O ID do usuário é obrigatório.");
-            }
-
-            if (projetoId < 0)
+             if (projetoId < 0)
             {
                 throw new ArgumentNullException(nameof(projetoId), "O ID do projeto é obrigatório.");
             }
@@ -56,7 +51,7 @@ namespace GerenciadorTarefasCore.Models
         public StatusTarefa Status { get; set; } = StatusTarefa.Pendente;
         public DateTime DataPrazo { get; set; }
         public int ProjetoId { get; set; }
-        public int UsuarioId { get; set; }
+        public string UsuarioId { get; set; }
 
         [JsonIgnore]
         public Projeto? Projeto { get; set; }
@@ -64,7 +59,7 @@ namespace GerenciadorTarefasCore.Models
         [JsonIgnore]
         public Usuario? Usuario { get; set; }
 
-        public void IniciarTarefa(int idUsuario)
+        public void IniciarTarefa(string idUsuario)
         {
             if(idUsuario == UsuarioId)
             {

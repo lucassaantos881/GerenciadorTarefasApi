@@ -6,11 +6,11 @@ namespace GerenciadorTarefasApi.Services
 {
     public interface IUsuarioService
     {
-        Task<Usuario> AdicionarUsuarioAsync(UsuarioDto usuario);
-        Task<Usuario> AtualizarUsuarioAsync(int id, UsuarioDto usuario);
-        Task<Usuario> DeletarUsuarioAsync(int id);
-        Task<Usuario> ObterUsuarioPorIdAsync(int id);
-        Task<IEnumerable<Usuario>> ObterTodosUsuariosAsync();
-        Task<IEnumerable<Usuario>> ObterUsuariosPaginadoAsync(GerenciadorParameter parameter);
+        Task<UsuarioDto> AdicionarUsuarioAsync(UsuarioDto usuario);
+        Task<bool> AtualizarUsuarioAsync(string id, UsuarioDto usuario);
+        Task<bool> DeletarUsuarioAsync(string id);
+        Task<UsuarioDto> ObterUsuarioPorIdAsync(string id);
+        Task<IEnumerable<UsuarioDto>> ObterTodosUsuariosAsync();
+        Task<IEnumerable<UsuarioDto>> ObterUsuariosPaginadoAsync(GerenciadorParameter parameter);
     }
 }

@@ -1,9 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using GerenciadorTarefasCore.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace GerenciadorTarefasApi.Context
 {
-    public class GerenciadorContext : DbContext
+    public class GerenciadorContext : IdentityDbContext<Usuario>
     {
 
         public GerenciadorContext(DbContextOptions<GerenciadorContext> options) : base(options)
@@ -11,11 +12,13 @@ namespace GerenciadorTarefasApi.Context
         }
 
         public DbSet<Projeto>? Projetos { get; set; }
-        public DbSet<Usuario>? Usuarios { get; set; }
         public DbSet<Tarefa>? Tarefas { get; set; }
 
         protected override void OnModelCreating (ModelBuilder modelBuilder)
         {
+
+            base.OnModelCreating(modelBuilder);
+
             modelBuilder.Entity<Tarefa>()
               .Property(s => s.Status)
               .HasConversion<string>();

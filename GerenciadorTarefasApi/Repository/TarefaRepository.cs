@@ -15,31 +15,26 @@ namespace GerenciadorTarefasApi.Repository
             _context = context;
         }
 
-        public async Task<Tarefa> IniciarTarefaAsync(int idTarefa, int idUsuario)
+        public async Task<Tarefa> IniciarTarefaAsync(int idTarefa, string idUsuario)
         {
             var tarefaExistente = _context.Tarefas.FirstOrDefault(t => t.TarefaId == idTarefa);
 
             if (tarefaExistente == null)
             {
                 throw new KeyNotFoundException($"Tarefa com ID: {idTarefa} não encontrada para iniciar!!");
-
-
             }
-            else
-            {
-                var usuarioExistente = _context.Tarefas.FirstOrDefault(u => u.UsuarioId == idUsuario);
 
-                if (usuarioExistente == null)
-                {
-                    throw new KeyNotFoundException($"Usuário não vinculado a tarefa para iniciar!!");
-                }
-
-                tarefaExistente.IniciarTarefa(usuarioExistente.UsuarioId);
-                _context.Update(tarefaExistente);
-                await _context.SaveChangesAsync();
-
-                return tarefaExistente;
+            if(tarefaExistente.UsuarioId != idUsuario){
+                throw new UnauthorizedAccessException("Usuário não autorizado a iniciar esta tarefa.");
             }
+          
+
+            tarefaExistente.IniciarTarefa(idUsuario);
+            _context.Update(tarefaExistente);
+            await _context.SaveChangesAsync();
+
+            return tarefaExistente;
+            
         }
 
 

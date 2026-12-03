@@ -44,7 +44,7 @@ namespace GerenciadorTarefasApi.Controllers
         }
 
         [HttpPut("iniciar-tarefa/{id}/{idUsuario}")]
-        public async Task<ActionResult> IniciarTarefa(int id, int idUsuario)
+        public async Task<ActionResult> IniciarTarefa(int id, string idUsuario)
         {
       
             await _tarefaService.IniciarTarefaAsync(id, idUsuario);

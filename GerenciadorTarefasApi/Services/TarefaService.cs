@@ -77,15 +77,15 @@ namespace GerenciadorTarefasApi.Services
                 return tarefaDeletada;
         }
 
-        public async Task<Tarefa> IniciarTarefaAsync(int id, int idUsuario)
+        public async Task<Tarefa> IniciarTarefaAsync(int id, string idUsuario)
         {
-            if(id <= 0 || idUsuario <= 0)
-            {
-                throw new ArgumentException("Valor inválido, ID precisa ser um valor válido para iniciar tarefa");
-            }
+            if (id <= 0)
+                throw new ArgumentException("Valor inválido, ID precisa ser um valor válido para iniciar tarefa.");
+
+            if (string.IsNullOrWhiteSpace(idUsuario))
+                throw new ArgumentException("Identificador do usuário inválido.");
 
             return await _tarefaRepositoryEspecifico.IniciarTarefaAsync(id, idUsuario);
-            
         }
 
         public async Task<Tarefa> CancelarTarefaAsync(int id, string confirmacao)

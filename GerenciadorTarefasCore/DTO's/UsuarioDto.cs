@@ -8,6 +8,8 @@ namespace GerenciadorTarefasCore.DTO_s
 {
     public class UsuarioDto
     {
+        public string? Id { get; set; }
+
         [Required]
         [StringLength(50)]
         public string Nome { get; set; }

@@ -10,4 +10,8 @@
     <None Remove="Validations\ContemArrobaAttribute" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.15" />
+  </ItemGroup>
+
 </Project>

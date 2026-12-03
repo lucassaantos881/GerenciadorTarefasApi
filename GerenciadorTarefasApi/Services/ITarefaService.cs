@@ -9,7 +9,7 @@ namespace GerenciadorTarefasApi.Services
         Task<Tarefa> AdicionarTarefaAsync(TarefaDto tarefaDto);
         Task<Tarefa> AtualizarTarefaAsync(int id, TarefaDto tarefaDto);
         Task<Tarefa> DeletarTarefaAsync(int id);
-        Task<Tarefa> IniciarTarefaAsync(int id, int usuarioId);
+        Task<Tarefa> IniciarTarefaAsync(int id, string usuarioId);
         Task<Tarefa> CancelarTarefaAsync(int id, string confirmacao);
         Task<Tarefa> FinalizarTarefaAsync(int id, string confirmacao);
         Task<Tarefa> ObterTarefaPorIdAsync(int id);

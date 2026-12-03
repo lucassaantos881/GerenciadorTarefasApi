@@ -18,14 +18,14 @@ namespace GerenciadorTarefasCore.DTO_s
         public string Descricao { get; set; }
         public DateTime DataPrazo { get; set; }
         public int ProjetoId { get; set; }
-        public int UsuarioId { get; set; }
+        public string UsuarioId { get; set; }
 
         public TarefaDto()
         {
 
         }
 
-        public TarefaDto(string titulo, string descricao, DateTime dataPrazo, int projetoId, int usuarioId)
+        public TarefaDto(string titulo, string descricao, DateTime dataPrazo, int projetoId, string usuarioId)
         {
             Titulo = titulo;
             Descricao = descricao;

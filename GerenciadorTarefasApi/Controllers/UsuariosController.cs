@@ -22,33 +22,39 @@ namespace GerenciadorTarefasApi.Controllers
         [HttpPost]
         public async Task <ActionResult> AdicionarUsuario([FromBody] UsuarioDto usuarioDto)
         {
-            if (usuarioDto == null)
-            {
-                return BadRequest("O usuário não pode ser nulo.");
-            }
-
             var usuarioCriado = await _usuarioService.AdicionarUsuarioAsync(usuarioDto);
 
-            return CreatedAtAction(nameof(AdicionarUsuario), new { id = usuarioCriado.UsuarioId }, usuarioCriado);
+            return CreatedAtAction(nameof(ObterUsuarioPorId), new { id = usuarioCriado.Id}, usuarioCriado);
+            
         }
 
         [HttpPut("atualizar-usuario/{id}")]
-        public async Task <ActionResult> AtualizarUsuario(int id, UsuarioDto usuarioDto)
+        public async Task <ActionResult> AtualizarUsuario(string id, [FromBody] UsuarioDto usuarioDto)
         {
             if (usuarioDto == null)
             {
                 return BadRequest("Dados do usuário inválidos.");
             }
            
-            await _usuarioService.AtualizarUsuarioAsync(id, usuarioDto);
+            var atualizado = await _usuarioService.AtualizarUsuarioAsync(id, usuarioDto);
+
+            if (!atualizado)
+            {
+                return NotFound("Usuário não encontrado.");
+            }
 
             return NoContent();
         }
 
         [HttpDelete("excluir-usuario/{id}")]
-        public async Task <ActionResult> ExcluirUsuario(int id)
+        public async Task <ActionResult> ExcluirUsuario(string id)
         {
-            await _usuarioService.DeletarUsuarioAsync(id);
+            var deletado = await _usuarioService.DeletarUsuarioAsync(id);
+            if (!deletado) { 
+
+                return NotFound("Usuário não encontrado.");
+
+            }
             return NoContent();
         }
 
@@ -77,7 +83,7 @@ namespace GerenciadorTarefasApi.Controllers
         }
 
         [HttpGet("obter-usuario/{id}")]
-        public async Task <ActionResult<Usuario>> ObterUsuarioPorId(int id)
+        public async Task <ActionResult<Usuario>> ObterUsuarioPorId(string id)
         {
             var usuario = await _usuarioService.ObterUsuarioPorIdAsync(id);
 
@@ -85,7 +91,7 @@ namespace GerenciadorTarefasApi.Controllers
             {
                 return NotFound("Usuário não encontrado.");
             }
-
+            
             return Ok(usuario);
         }
     }

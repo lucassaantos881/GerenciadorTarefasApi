@@ -3,84 +3,99 @@ using GerenciadorTarefasCore.Models;
 using GerenciadorTarefasCore.DTO_s;
 using GerenciadorTarefasCore.DTO_s.Mappings;
 using GerenciadorTarefasApi.Pagination;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace GerenciadorTarefasApi.Services
 {
     public class UsuarioService : IUsuarioService
     {
 
-        private readonly IGerenciadorRepository<Usuario> _usuarioRepository;
+        private readonly UserManager<Usuario> _userManager;
 
-        public UsuarioService(IGerenciadorRepository<Usuario> usuarioRepository)
+        public UsuarioService(UserManager<Usuario> userManager)
         {
-            _usuarioRepository = usuarioRepository;
+            _userManager = userManager;
         }
 
-        public async Task<Usuario> AdicionarUsuarioAsync(UsuarioDto usuarioDto)
+        public async Task<UsuarioDto> AdicionarUsuarioAsync(UsuarioDto usuarioDto)
         {
-                if (usuarioDto == null)
-                {
-                    throw new ArgumentNullException("O usuário não pode ser nulo.");
-                }
+            var usuario = new Usuario{
+                Nome = usuarioDto.Nome,
+                Email = usuarioDto.Email,
+                UserName = usuarioDto.Email
+            };
 
-                var usuario = usuarioDto.ToUsuario();
+            var resultado = await _userManager.CreateAsync(usuario);
 
-                await _usuarioRepository.AdicionarAsync(usuario);
-                return usuario;
-
-        }
-
-        public async Task<Usuario> AtualizarUsuarioAsync(int id, UsuarioDto usuarioDto)
-        {
-
-                if(id < 0)
-                {
-                    throw new ArgumentOutOfRangeException("O ID do usuário deve ser um valor positivo.");
-                }
-
-                var usuarioExistente = await _usuarioRepository.ObterPorIdAsync(id);
-                
-                usuarioExistente.AtualizarUsuario(usuarioDto);
-        
-                await _usuarioRepository.AtualizarAsync(id, usuarioExistente);
-                return usuarioExistente;
-
-        }
-
-        public async Task<Usuario> DeletarUsuarioAsync(int id)
-        {
-                if (id < 0)
-                {
-                    throw new ArgumentOutOfRangeException("O ID do usuário deve ser um valor positivo.");
-                }
-
-                var usuarioDeletado = await _usuarioRepository.DeletarAsync(id);
-                return usuarioDeletado;
-
-        }
-
-        public async Task<IEnumerable<Usuario>> ObterTodosUsuariosAsync()
-        {
-           
-           return await _usuarioRepository.ObterTodosAsync();
-
-        }
-
-        public async Task<IEnumerable<Usuario>> ObterUsuariosPaginadoAsync(GerenciadorParameter parameter)
-        {          
-            return await _usuarioRepository.ObterPaginadoAsync(parameter, 
-                consulta => consulta.OrderBy(u => u.UsuarioId));
-        }
-
-        public async Task<Usuario> ObterUsuarioPorIdAsync(int id)
-        {
-            if (id < 0)
+            if(!resultado.Succeeded)
             {
-                throw new ArgumentOutOfRangeException("O ID do usuário deve ser um valor positivo.");
+                var erros = string.Join(", ", resultado.Errors.Select(e => e.Description));
+                throw new InvalidOperationException($"Erro ao criar o usuario: {erros}");
             }
 
-            return await _usuarioRepository.ObterPorIdAsync(id);
+            return usuario.ToUsuarioDto();
+        }
 
+        public async Task<bool> AtualizarUsuarioAsync(string id, UsuarioDto usuarioDto)
+        {
+                var usuario = await _userManager.FindByIdAsync(id);
+                if (usuario == null) return false;
+
+                usuario.Nome = usuarioDto.Nome;
+
+                if(usuario.Email != usuarioDto.Email)
+                {
+                    await _userManager.SetEmailAsync(usuario, usuarioDto.Email);
+                    await _userManager.SetUserNameAsync(usuario, usuarioDto.Email);
+            }
+
+                var resultado = await _userManager.UpdateAsync(usuario);
+                return resultado.Succeeded;
+
+        }
+
+        public async Task<bool> DeletarUsuarioAsync(string id)
+        {
+            var usuario = await _userManager.FindByIdAsync(id);
+            if (usuario == null) return false;
+
+            var resultado = await _userManager.DeleteAsync(usuario);
+            return resultado.Succeeded;
+        }
+
+        public async Task<IEnumerable<UsuarioDto>> ObterTodosUsuariosAsync()
+        {
+           
+           var usuarios = await _userManager.Users
+                .AsNoTracking()
+                .ToListAsync();
+
+           return usuarios.Select(u => u.ToUsuarioDto());
+
+        }
+
+        public async Task<IEnumerable<UsuarioDto>> ObterUsuariosPaginadoAsync(GerenciadorParameter parameter)
+        {          
+            var usuarios = await _userManager.Users
+                .OrderBy(u => u.Nome)
+                .Skip((parameter.PageNumber - 1) * parameter.PageSize)
+                .Take(parameter.PageSize)
+                .AsNoTracking()
+                .ToListAsync();
+
+            return usuarios.Select(u => u.ToUsuarioDto());  
+        }
+
+        public async Task<UsuarioDto> ObterUsuarioPorIdAsync(string id)
+        {
+            if(string.IsNullOrWhiteSpace(id))
+            {
+                throw new ArgumentOutOfRangeException("O ID do usuário deve ser um valor válido.");
+            }
+
+            var usuario = await _userManager.FindByIdAsync(id);
+            return usuario?.ToUsuarioDto();
         }
     }
 }

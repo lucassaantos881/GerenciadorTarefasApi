@@ -6,6 +6,9 @@ using GerenciadorTarefasApi.Repository;
 using System.Text.Json.Serialization;
 using Serilog;
 using GerenciadorTarefasApi.Middleware;
+using Microsoft.AspNetCore.Identity;
+using GerenciadorTarefasCore.Models;
+
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console() //mostra no console
@@ -36,10 +39,19 @@ builder.Services.AddScoped<IProjetoService, ProjetoService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
 
+builder.Services.AddAuthentication("Bearer").AddJwtBearer();
+
+builder.Services.AddAuthorization();
+
 
 string postgreConnection = builder.Configuration.GetConnectionString("DefaultConnection");
 
 builder.Host.UseSerilog();
+
+builder.Services.AddIdentity<Usuario, IdentityRole>().
+   AddEntityFrameworkStores<GerenciadorContext>().
+   AddDefaultTokenProviders();
+
 
 builder.Services.AddDbContext<GerenciadorContext>(options =>
         options.UseNpgsql(postgreConnection));
