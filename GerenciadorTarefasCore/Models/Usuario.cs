@@ -34,6 +34,9 @@ namespace GerenciadorTarefasCore.Models
         [StringLength(50)]
         public string? Nome { get; set; }
 
+        public string? RefreshToken { get; set; }
+        public DateTime RefreshTokenExpiryTime { get; set; }
+
         [JsonIgnore]
         public ICollection<Tarefa>? Tarefas { get; set; }
 
