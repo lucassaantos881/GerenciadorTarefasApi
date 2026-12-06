@@ -1,6 +1,7 @@
 ﻿using GerenciadorTarefasApi.Pagination;
 using GerenciadorTarefasApi.Services;
 using GerenciadorTarefasCore.DTO_s;
+using GerenciadorTarefasCore.DTO_s.AuthDTO_s;
 using GerenciadorTarefasCore.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -28,6 +29,22 @@ namespace GerenciadorTarefasApi.Controllers
             
         }
 
+        [HttpPost("registrar")]
+        public async Task<ActionResult> RegistrarUsuario([FromBody] RegistroUsuarioDto registroDTO)
+        {
+            
+               await _usuarioService.RegistrarUsuarioAsync(registroDTO);
+               return Ok(new { Message = "Usuário registrado com sucesso." });
+            
+        }
+
+        [HttpPost("login")]
+        public async Task<ActionResult<TokenRespostaDto>> Login([FromBody] LoginUsuarioDto loginDTO)
+        {
+            var token = await _usuarioService.LoginAsync(loginDTO);
+            return Ok(token);
+        }
+    
         [HttpPut("atualizar-usuario/{id}")]
         public async Task <ActionResult> AtualizarUsuario(string id, [FromBody] UsuarioDto usuarioDto)
         {

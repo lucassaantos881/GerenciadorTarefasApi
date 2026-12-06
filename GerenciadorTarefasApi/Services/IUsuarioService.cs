@@ -1,6 +1,7 @@
-﻿using GerenciadorTarefasCore.DTO_s;
+﻿using GerenciadorTarefasApi.Pagination;
+using GerenciadorTarefasCore.DTO_s;
+using GerenciadorTarefasCore.DTO_s.AuthDTO_s;
 using GerenciadorTarefasCore.Models;
-using GerenciadorTarefasApi.Pagination;
 
 namespace GerenciadorTarefasApi.Services
 {
@@ -12,5 +13,7 @@ namespace GerenciadorTarefasApi.Services
         Task<UsuarioDto> ObterUsuarioPorIdAsync(string id);
         Task<IEnumerable<UsuarioDto>> ObterTodosUsuariosAsync();
         Task<IEnumerable<UsuarioDto>> ObterUsuariosPaginadoAsync(GerenciadorParameter parameter);
+        Task RegistrarUsuarioAsync(RegistroUsuarioDto registroDTO);
+        Task<TokenRespostaDto> LoginAsync(LoginUsuarioDto loginDTO);
     }
 }

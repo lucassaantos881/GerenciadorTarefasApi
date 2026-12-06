@@ -6,5 +6,8 @@ namespace GerenciadorTarefasApi.Services
     public interface ITokenService
     {
         JwtSecurityToken GerarAcessoToken(IEnumerable<Claim> claims, IConfiguration config);
+
+        string GerarRefreshToken();
+        ClaimsPrincipal ObterPrincipalDoTokenExpirado(string token, IConfiguration config);
     }
 }
