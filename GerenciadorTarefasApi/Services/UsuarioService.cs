@@ -128,6 +128,74 @@ namespace GerenciadorTarefasApi.Services
             };
         }
 
+        public async Task<TokenRespostaDto> RefreshTokenAsync(TokenRespostaDto tokenDto)
+        {
+            //Valida se o AcessToken e o RefreshToken são válidos
+            if (tokenDto is null || 
+                string.IsNullOrWhiteSpace(tokenDto.AccessToken) || 
+                string.IsNullOrWhiteSpace(tokenDto.RefreshToken))
+            {
+                throw new InvalidOperationException("O token de acesso e o token de atualização são inválidos.");
+            }
+
+            //Obtém a identidade do usuário a partir do token de acesso expirado
+            var principal = _tokenService.ObterPrincipalDoTokenExpirado(tokenDto.AccessToken, _configuration);
+
+            var username = principal?.Identity?.Name;
+
+            if(string.IsNullOrWhiteSpace(username))
+            {
+                throw new UnauthorizedAccessException("Token de acesso inválido");
+            }
+
+            var usuario= await _userManager.FindByNameAsync(username!);
+
+            if(usuario == null)
+            {
+                throw new UnauthorizedAccessException("Usuário não encontrado.");
+            }
+
+            if(usuario.RefreshToken != tokenDto.RefreshToken)
+            {
+                throw new UnauthorizedAccessException("Token de atualização inválido ou expirado.");
+            }
+
+            if(usuario.RefreshTokenExpiryTime <= DateTime.UtcNow)
+            {
+                throw new UnauthorizedAccessException("Token de atualização inválido ou expirado.");
+            }
+
+            //Gera o novo AcessToken e RefreshToken para aquele usuário, e atualiza o RefreshToken no banco de dados.
+            var tokenGerado = _tokenService.GerarAcessoToken(principal.Claims.ToList(), _configuration);
+            
+            var novoRefreshToken = _tokenService.GerarRefreshToken();
+
+            usuario.RefreshToken = novoRefreshToken;
+            await _userManager.UpdateAsync(usuario);
+
+            return new TokenRespostaDto
+            {
+                AccessToken = new JwtSecurityTokenHandler().WriteToken(tokenGerado),
+                RefreshToken = novoRefreshToken
+            };
+
+        }
+
+        public async Task RevokeAsync(string usuario)
+        {
+
+            var usuarioLocalizado = await _userManager.FindByNameAsync(usuario);
+
+            if(usuarioLocalizado == null)
+            {
+                throw new InvalidOperationException("Usuário não encontrado.");
+            }
+
+            //Revoga o RefreshToken do usuário, retirando as permissões de acesso até o AcessToken expirar.
+            usuarioLocalizado.RefreshToken = null;
+            await _userManager.UpdateAsync(usuarioLocalizado);
+        }
+
         public async Task<bool> AtualizarUsuarioAsync(string id, UsuarioDto usuarioDto)
         {
                 var usuario = await _userManager.FindByIdAsync(id);

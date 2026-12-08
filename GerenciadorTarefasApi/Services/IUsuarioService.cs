@@ -15,5 +15,8 @@ namespace GerenciadorTarefasApi.Services
         Task<IEnumerable<UsuarioDto>> ObterUsuariosPaginadoAsync(GerenciadorParameter parameter);
         Task RegistrarUsuarioAsync(RegistroUsuarioDto registroDTO);
         Task<TokenRespostaDto> LoginAsync(LoginUsuarioDto loginDTO);
+        Task<TokenRespostaDto> RefreshTokenAsync(TokenRespostaDto tokenDto);
+        Task RevokeAsync(string usuario);
+
     }
 }

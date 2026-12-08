@@ -5,6 +5,7 @@ using GerenciadorTarefasCore.DTO_s.AuthDTO_s;
 using GerenciadorTarefasCore.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GerenciadorTarefasApi.Controllers
 {
@@ -25,6 +26,11 @@ namespace GerenciadorTarefasApi.Controllers
         {
             var usuarioCriado = await _usuarioService.AdicionarUsuarioAsync(usuarioDto);
 
+            if(usuarioCriado == null)
+            {
+                return BadRequest("Erro ao criar usuário.");
+            }
+
             return CreatedAtAction(nameof(ObterUsuarioPorId), new { id = usuarioCriado.Id}, usuarioCriado);
             
         }
@@ -42,9 +48,36 @@ namespace GerenciadorTarefasApi.Controllers
         public async Task<ActionResult<TokenRespostaDto>> Login([FromBody] LoginUsuarioDto loginDTO)
         {
             var token = await _usuarioService.LoginAsync(loginDTO);
+
+            if(token == null)
+            {
+                return Unauthorized("Credenciais inválidas.");
+            }
+
             return Ok(token);
         }
-    
+
+        [HttpPost("refresh-token")]
+        public async Task<ActionResult<TokenRespostaDto>> RefreshToken([FromBody] TokenRespostaDto tokenDto)
+        {
+            var token = await _usuarioService.RefreshTokenAsync(tokenDto);
+
+            if(token == null)
+            {
+                return Unauthorized("Token inválido ou expirado.");
+            }
+
+            return Ok(token);
+        }
+
+        [Authorize]
+        [HttpPost("revoke/{usuario}")]
+        public async Task<ActionResult> Revoke(string usuario)
+        {
+            await _usuarioService.RevokeAsync(usuario);
+            return Ok(new { Message = "Token revogado com sucesso." });
+        }
+
         [HttpPut("atualizar-usuario/{id}")]
         public async Task <ActionResult> AtualizarUsuario(string id, [FromBody] UsuarioDto usuarioDto)
         {
