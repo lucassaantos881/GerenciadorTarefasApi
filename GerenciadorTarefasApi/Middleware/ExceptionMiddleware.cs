@@ -24,11 +24,27 @@ namespace GerenciadorTarefasApi.Middleware
             {
                 //garante que o próximo middleware seja chamado e que a requisição continue seu fluxo normal
                 await _next(context);
-            }catch(ArgumentException ex)
+            }
+            catch (ArgumentException ex)
             {
                 //captura a exceção e escreve no log de erro
                 _logger.LogWarning($"Erro de validação: {ex.Message}");
                 await EscreverResposta(context, HttpStatusCode.BadRequest, ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning($"Erro: {ex.Message}");
+                await EscreverResposta(context, HttpStatusCode.NotFound, ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning($"Erro: {ex.Message}");
+                await EscreverResposta(context, HttpStatusCode.BadRequest, ex.Message);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                _logger.LogWarning($"Erro: {ex.Message}");
+                await EscreverResposta(context, HttpStatusCode.Unauthorized, ex.Message);
             }
             catch (Exception ex)
             {
