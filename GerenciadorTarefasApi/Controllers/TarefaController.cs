@@ -43,11 +43,11 @@ namespace GerenciadorTarefasApi.Controllers
             return NoContent();
         }
 
-        [HttpPut("iniciar-tarefa/{id}/{idUsuario}")]
-        public async Task<ActionResult> IniciarTarefa(int id, string idUsuario)
+        [HttpPut("iniciar-tarefa/{id}")]
+        public async Task<ActionResult> IniciarTarefa(int id, [FromQuery] string nomeUsuario)
         {
       
-            await _tarefaService.IniciarTarefaAsync(id, idUsuario);
+            await _tarefaService.IniciarTarefaAsync(id, nomeUsuario);
             return NoContent();
         }
 

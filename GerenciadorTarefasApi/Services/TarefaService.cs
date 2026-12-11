@@ -4,6 +4,7 @@ using GerenciadorTarefasCore.Models;
 using GerenciadorTarefasCore.DTO_s;
 using GerenciadorTarefasCore.DTO_s.Mappings;
 using GerenciadorTarefasApi.Pagination;
+using Microsoft.AspNetCore.Identity;
 
 namespace GerenciadorTarefasApi.Services
 {
@@ -14,12 +15,14 @@ namespace GerenciadorTarefasApi.Services
         private readonly ITarefaRepository _tarefaRepositoryEspecifico;
 
         private readonly IProjetoService _projetoServiceValidacao;
+        private readonly UserManager<Usuario> _userManager;
 
-        public TarefaService(IGerenciadorRepository<Tarefa> tarefaRepository, ITarefaRepository tarefaRepositoryEspecifico, IProjetoService projetoServiceValidacao)
+        public TarefaService(IGerenciadorRepository<Tarefa> tarefaRepository, ITarefaRepository tarefaRepositoryEspecifico, IProjetoService projetoServiceValidacao, UserManager<Usuario> userManager)
         {
             _tarefaRepository = tarefaRepository;
             _tarefaRepositoryEspecifico = tarefaRepositoryEspecifico;
             _projetoServiceValidacao = projetoServiceValidacao;
+            _userManager = userManager;
         }
 
         public async Task<Tarefa> AdicionarTarefaAsync(TarefaDto tarefaDto)
@@ -29,7 +32,14 @@ namespace GerenciadorTarefasApi.Services
                 {
                     throw new ArgumentNullException("A tarefa não pode ser nula.");
                 }
-                
+
+                var usuarioExistente = await _userManager.FindByNameAsync(tarefaDto.NomeUsuario.ToString());
+
+                if(usuarioExistente == null)
+                {
+                    throw new KeyNotFoundException("Usuário não encontrado.");
+                }
+
                 var projetoExistente = await _projetoServiceValidacao.ObterProjetoPorIdAsync(tarefaDto.ProjetoId);
 
                 if(tarefaDto.DataPrazo < projetoExistente.DataCriacao)
@@ -37,10 +47,11 @@ namespace GerenciadorTarefasApi.Services
                     throw new ArgumentException("A data do prazo da tarefa não pode ser anterior à data de criação do projeto.");
                 }
 
-                var tarefa = tarefaDto.ToTarefa();
+                var tarefa = tarefaDto.ToTarefa(usuarioExistente.Id);
+                var tarefaCriada = await _tarefaRepository.AdicionarAsync(tarefa);
 
-                await _tarefaRepository.AdicionarAsync(tarefa);
-                return tarefa;
+                tarefaCriada.Usuario = usuarioExistente;
+                return tarefaCriada;
 
             
         }
@@ -77,15 +88,28 @@ namespace GerenciadorTarefasApi.Services
                 return tarefaDeletada;
         }
 
-        public async Task<Tarefa> IniciarTarefaAsync(int id, string idUsuario)
+        public async Task<Tarefa> IniciarTarefaAsync(int id, string nomeUsuario)
         {
             if (id <= 0)
                 throw new ArgumentException("Valor inválido, ID precisa ser um valor válido para iniciar tarefa.");
 
-            if (string.IsNullOrWhiteSpace(idUsuario))
-                throw new ArgumentException("Identificador do usuário inválido.");
+            if (string.IsNullOrWhiteSpace(nomeUsuario))
+                throw new KeyNotFoundException("Identificador do usuário inválido.");
+            
+            var usuario = await _userManager.FindByNameAsync(nomeUsuario);
+            var tarefaExistente = await _tarefaRepository.ObterPorIdAsync(id);
 
-            return await _tarefaRepositoryEspecifico.IniciarTarefaAsync(id, idUsuario);
+            if (tarefaExistente == null)
+            {
+                throw new KeyNotFoundException("Tarefa não encontrada.");
+            }
+
+            if (usuario == null)
+            {
+                throw new UnauthorizedAccessException("Usuário não designado para a tarefa");
+            }
+
+            return await _tarefaRepositoryEspecifico.IniciarTarefaAsync(id, usuario.Id);
         }
 
         public async Task<Tarefa> CancelarTarefaAsync(int id, string confirmacao)

@@ -17,11 +17,11 @@ namespace GerenciadorTarefasCore.DTO_s.Mappings
                 Descricao = tarefa.Descricao,
                 DataPrazo = tarefa.DataPrazo,
                 ProjetoId = tarefa.ProjetoId,
-                UsuarioId = tarefa.UsuarioId
+                NomeUsuario = tarefa.Usuario?.UserName
             };
         }
 
-        public static Tarefa ToTarefa(this TarefaDto tarefaDto)
+        public static Tarefa ToTarefa(this TarefaDto tarefaDto,string usuarioId)
         {
             if (tarefaDto == null) return null;
 
@@ -31,7 +31,7 @@ namespace GerenciadorTarefasCore.DTO_s.Mappings
                 Descricao = tarefaDto.Descricao,
                 DataPrazo = tarefaDto.DataPrazo,
                 ProjetoId = tarefaDto.ProjetoId,
-                UsuarioId = tarefaDto.UsuarioId
+                UsuarioId = usuarioId
             };
         }
 
