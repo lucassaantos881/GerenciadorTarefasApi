@@ -52,17 +52,10 @@ namespace GerenciadorTarefasCore.Models
 
         public ICollection<Tarefa>? Tarefas { get; set; }
 
-        public void FinalizarProjeto(string confirmacao, DateTime dataConclusao)
+        public void FinalizarProjeto()
         {
-            if (confirmacao.ToUpper() == "SIM")
-            {
-                Finalizado = true;
-                DataConclusao = dataConclusao;
-            }
-            else
-            {
-                throw new InvalidOperationException("Para finalizar o projeto, confirme com 'SIM'.");
-            }
+               Finalizado = true;
+               DataConclusao = DateTime.UtcNow;
         }
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

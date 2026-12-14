@@ -13,21 +13,21 @@ namespace GerenciadorTarefasApi.Repository
             _context = context;
         }
 
-        public async Task<Projeto> ConcluirProjetoAsync(int id, string confirmacao, DateTime dataConclusao)
+        public async Task<Projeto> ConcluirProjetoAsync(int id)
         {
+            var projetoExistente = await _context.Projetos.Include(p => p.Tarefas).FirstOrDefaultAsync(p => p.ProjetoId == id);
             
-            var projetoExistente = _context.Projetos.FirstOrDefault(p => p.ProjetoId == id);
-
-            if(projetoExistente == null)
-            {
-                throw new KeyNotFoundException($"Projeto com ID {id} não encontrado.");
-            }
-
-            projetoExistente.FinalizarProjeto(confirmacao, dataConclusao);
+            projetoExistente.FinalizarProjeto();
             _context.Update(projetoExistente);
             await _context.SaveChangesAsync();
 
             return projetoExistente;
+        }
+
+        public async Task<Projeto> ObterProjetoComTarefasAsync(int id)
+        {
+            var projeto = await _context.Projetos.Include(p => p.Tarefas).FirstOrDefaultAsync(p => p.ProjetoId == id);
+            return projeto;
         }
     }
 }

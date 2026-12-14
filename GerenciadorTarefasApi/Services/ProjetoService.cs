@@ -10,7 +10,7 @@ namespace GerenciadorTarefasApi.Services
     {
 
         private readonly IGerenciadorRepository<Projeto> _projetoRepository;
-        private readonly IProjetoRepository _projetoRepositoryEspecifico;
+        private readonly IProjetoRepository _projetoRepositoryEspecifico; 
 
         public ProjetoService(IGerenciadorRepository<Projeto> projetoRepository, IProjetoRepository projetoRepositoryEspecifico)
         {
@@ -71,19 +71,30 @@ namespace GerenciadorTarefasApi.Services
 
         }
 
-        public async Task<Projeto> FinalizarProjeto(int id, string confirmacao, DateTime dataConclusao)
+        public async Task<Projeto> FinalizarProjeto(int id)
         {
+
             if (id <= 0)
             {
                 throw new ArgumentOutOfRangeException("ID do projeto inválido.", nameof(id));
             }
 
-            if (string.IsNullOrWhiteSpace(confirmacao))
+            var projetoExistente = await _projetoRepositoryEspecifico.ObterProjetoComTarefasAsync(id);
+
+            if(projetoExistente == null)
             {
-                throw new ArgumentNullException("Confirmação não pode ser nula!!");
+                throw new KeyNotFoundException("Projeto não encontrado.");
             }
 
-            return await _projetoRepositoryEspecifico.ConcluirProjetoAsync(id, confirmacao, dataConclusao);
+            var tarefasPendentes = projetoExistente.Tarefas?.Any(t => t.Status != StatusTarefa.Concluida);
+
+            if (tarefasPendentes == true)
+            {
+                throw new InvalidOperationException("Não é possível finalizar o projeto, pois existem tarefas pendentes.");
+
+            }
+
+            return await _projetoRepositoryEspecifico.ConcluirProjetoAsync(id);
 
         }
 

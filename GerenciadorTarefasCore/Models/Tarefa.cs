@@ -17,17 +17,17 @@ namespace GerenciadorTarefasCore.Models
 
         public Tarefa(string titulo, string descricao, DateTime dataPrazo, string usuarioId, int projetoId)
         {
-            if(string.IsNullOrWhiteSpace(titulo))
+            if (string.IsNullOrWhiteSpace(titulo))
             {
                 throw new ArgumentNullException(nameof(titulo), "O título da tarefa é obrigatório.");
             }
 
-            if(string.IsNullOrWhiteSpace(descricao))
+            if (string.IsNullOrWhiteSpace(descricao))
             {
                 throw new ArgumentNullException(nameof(descricao), "A descrição da tarefa é obrigatória.");
             }
 
-             if (projetoId < 0)
+            if (projetoId < 0)
             {
                 throw new ArgumentNullException(nameof(projetoId), "O ID do projeto é obrigatório.");
             }
@@ -59,13 +59,14 @@ namespace GerenciadorTarefasCore.Models
         [JsonIgnore]
         public Usuario? Usuario { get; set; }
 
-        public void IniciarTarefa(string idUsuario)
+
+        public void IniciarTarefa(string usuarioId)
         {
-            if(idUsuario == UsuarioId)
+            if (usuarioId == UsuarioId)
             {
                 Status = StatusTarefa.Em_Andamento;
             }
-            else{
+            else {
                 throw new InvalidOperationException("Não foi possível iniciar tarefa, usuário não vinculado para esta tarefa");
             }
 
@@ -73,9 +74,9 @@ namespace GerenciadorTarefasCore.Models
 
         }
 
-        public void FinalizarTarefa(string confirmar)
+        public void FinalizarTarefa(string usuarioId)
         {
-            if (confirmar == "SIM" && Status == StatusTarefa.Em_Andamento)
+            if (usuarioId == UsuarioId && Status == StatusTarefa.Em_Andamento)
             {
                 Status = StatusTarefa.Concluida;
             }
@@ -87,9 +88,9 @@ namespace GerenciadorTarefasCore.Models
 
         }
 
-        public void CancelarTarefa(string confirmar)
+        public void CancelarTarefa()
         {
-            if (confirmar == "SIM" && Status == StatusTarefa.Pendente)
+            if (Status == StatusTarefa.Pendente)
             {
                 Status = StatusTarefa.Cancelada;
             }

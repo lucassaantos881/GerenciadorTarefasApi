@@ -31,9 +31,6 @@ namespace GerenciadorTarefasApi.Context
                .Property(p => p.DataCriacao)
                .HasColumnType("timestamp without time zone");
 
-            modelBuilder.Entity<Projeto>()
-                .Property(p => p.DataConclusao)
-                .HasColumnType("timestamp without time zone");
         }
 
     }

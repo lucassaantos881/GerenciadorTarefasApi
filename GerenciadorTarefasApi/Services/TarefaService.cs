@@ -109,32 +109,36 @@ namespace GerenciadorTarefasApi.Services
                 throw new UnauthorizedAccessException("Usuário não designado para a tarefa");
             }
 
-            return await _tarefaRepositoryEspecifico.IniciarTarefaAsync(id, usuario.Id);
+            tarefaExistente.IniciarTarefa(usuario.Id);
+            await _tarefaRepository.AtualizarAsync(id, tarefaExistente);
+            return tarefaExistente;
+
+            
         }
 
-        public async Task<Tarefa> CancelarTarefaAsync(int id, string confirmacao)
+        public async Task<Tarefa> CancelarTarefaAsync(int id)
         {
 
             if (id <= 0)
             {
-                throw new ArgumentException("Valor inválido, ID precisa ser um valor válido para cancelar tarefa");
+                throw new ArgumentOutOfRangeException("Id precisa ser um valor positivo");
             }
 
-            if (string.IsNullOrWhiteSpace(confirmacao))
+            var tarefaExistente = await _tarefaRepository.ObterPorIdAsync(id);
+
+            if (tarefaExistente == null)
             {
-                throw new ArgumentException("Confirmação não pode ser nula!!");
-            }
-            else if (confirmacao.ToLower() == "sim")
-            {
-                confirmacao = confirmacao.ToUpper();
-
+                throw new KeyNotFoundException("Tarefa não encontrada.");
             }
 
-            return await _tarefaRepositoryEspecifico.CancelarTarefaAsync(id, confirmacao);
+            tarefaExistente.CancelarTarefa();
+            await _tarefaRepository.AtualizarAsync(id, tarefaExistente);
+            return tarefaExistente;
+
 
         }
 
-        public async Task<Tarefa> FinalizarTarefaAsync(int id, string confirmacao)
+        public async Task<Tarefa> FinalizarTarefaAsync(int id, string nomeUsuario)
         {
 
                
@@ -143,17 +147,28 @@ namespace GerenciadorTarefasApi.Services
                     throw new ArgumentOutOfRangeException("Id precisa ser um valor positivo");
                 }
 
-                if (string.IsNullOrWhiteSpace(confirmacao))
+                if(string.IsNullOrWhiteSpace(nomeUsuario))
                 {
-                    throw new ArgumentNullException("Valor inválido, possível valor nulo!!!");
-
-                }else if(confirmacao.ToLower() == "sim")
-                {
-                    confirmacao = confirmacao.ToUpper();
-                   
+                    throw new ArgumentException("Identificador do usuário inválido.");
                 }
-                var tarefaDeletada = await _tarefaRepositoryEspecifico.FinalizarTarefaAsync(id, confirmacao);
-                return tarefaDeletada;
+
+                var tarefaExistente = await _tarefaRepository.ObterPorIdAsync(id);
+                var usuario = await _userManager.FindByNameAsync(nomeUsuario);
+
+                if (tarefaExistente == null)
+                {
+                    throw new KeyNotFoundException("Tarefa não encontrada.");
+                }
+
+                if(usuario == null)
+                {
+                    throw new UnauthorizedAccessException("Usuário não encontrado.");
+                }
+
+                tarefaExistente.FinalizarTarefa(usuario.Id);
+                await _tarefaRepository.AtualizarAsync(id, tarefaExistente);
+                return tarefaExistente;
+
         }
 
         public async Task<IEnumerable<Tarefa>> ObterTodasTarefasAsync()
