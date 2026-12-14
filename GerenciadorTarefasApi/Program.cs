@@ -41,6 +41,7 @@ builder.Services.AddScoped<ITarefaService, TarefaService>();
 builder.Services.AddScoped<IProjetoService, ProjetoService>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IRoleService, RoleService>();
 
 string postgreConnection = builder.Configuration.GetConnectionString("DefaultConnection");
 
@@ -50,8 +51,6 @@ builder.Services.AddDbContext<GerenciadorContext>(options =>
 builder.Services.AddIdentity<Usuario, IdentityRole>().
    AddEntityFrameworkStores<GerenciadorContext>().
    AddDefaultTokenProviders();
-
-
 
 var secretKey = builder.Configuration["JWT:SecretKey"]
    ?? throw new InvalidOperationException("Chave secreta inválida");
@@ -80,6 +79,7 @@ builder.Services.AddAuthentication(options =>
     };
 
 });
+
 
 builder.Services.AddAuthorization();
 

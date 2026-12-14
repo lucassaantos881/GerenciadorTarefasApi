@@ -15,13 +15,17 @@ namespace GerenciadorTarefasApi.Controllers
     {
 
         private readonly IUsuarioService _usuarioService;
+        private readonly IRoleService _roleService;
 
-        public UsuariosController(IUsuarioService usuarioService)
+        public UsuariosController(IUsuarioService usuarioService, IRoleService roleService)
         {
             _usuarioService = usuarioService;
+            _roleService = roleService;
         }   
 
         [HttpPost]
+
+        [Authorize(Roles = "Admin")]
         public async Task <ActionResult> AdicionarUsuario([FromBody] UsuarioDto usuarioDto)
         {
             var usuarioCriado = await _usuarioService.AdicionarUsuarioAsync(usuarioDto);
@@ -35,6 +39,7 @@ namespace GerenciadorTarefasApi.Controllers
             
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("registrar")]
         public async Task<ActionResult> RegistrarUsuario([FromBody] RegistroUsuarioDto registroDTO)
         {
@@ -57,6 +62,7 @@ namespace GerenciadorTarefasApi.Controllers
             return Ok(token);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("refresh-token")]
         public async Task<ActionResult<TokenRespostaDto>> RefreshToken([FromBody] TokenRespostaDto tokenDto)
         {
@@ -70,7 +76,7 @@ namespace GerenciadorTarefasApi.Controllers
             return Ok(token);
         }
 
-        [Authorize]
+        [Authorize(Roles = "Admin")]
         [HttpPost("revoke/{usuario}")]
         public async Task<ActionResult> Revoke(string usuario)
         {
@@ -78,6 +84,24 @@ namespace GerenciadorTarefasApi.Controllers
             return Ok(new { Message = "Token revogado com sucesso." });
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpPost("criar-role")]
+        public async Task<ActionResult> CriarRole([FromQuery] string nomeRole)
+        {
+            await _roleService.CreateAsync(nomeRole);
+
+            return Ok(new { Message = "Papel criado com sucesso." });
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost("atribuir-role")]
+        public async Task<ActionResult> AtribuirRole([FromQuery] string nomeUsuario, string nomeRole)
+        {
+            await _roleService.AtribuirRoleAsync(nomeUsuario, nomeRole);
+            return Ok(new { Message = "Papel atribuído com sucesso." });
+        }
+
+        [Authorize(Roles = "Admin")]
         [HttpPut("atualizar-usuario/{id}")]
         public async Task <ActionResult> AtualizarUsuario(string id, [FromBody] UsuarioDto usuarioDto)
         {
@@ -96,6 +120,7 @@ namespace GerenciadorTarefasApi.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("excluir-usuario/{id}")]
         public async Task <ActionResult> ExcluirUsuario(string id)
         {
@@ -108,6 +133,7 @@ namespace GerenciadorTarefasApi.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("paginacao")]
         public async Task<ActionResult<IEnumerable<Usuario>>> GetUsuarios([FromQuery] GerenciadorParameter parameter)
         {
@@ -121,6 +147,7 @@ namespace GerenciadorTarefasApi.Controllers
             return Ok(usuarios);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Usuario>>> GetTodosUsuarios()
         {
@@ -132,6 +159,7 @@ namespace GerenciadorTarefasApi.Controllers
             return Ok(usuarios);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("obter-usuario/{id}")]
         public async Task <ActionResult<Usuario>> ObterUsuarioPorId(string id)
         {

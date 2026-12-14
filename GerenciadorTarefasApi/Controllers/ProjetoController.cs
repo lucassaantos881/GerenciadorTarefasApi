@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using GerenciadorTarefasCore.DTO_s;
 using GerenciadorTarefasCore.Models;
 using GerenciadorTarefasApi.Pagination;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GerenciadorTarefasApi.Controllers
 {
@@ -19,7 +20,7 @@ namespace GerenciadorTarefasApi.Controllers
             _projetoService = projetoService;
         }
 
-
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<ActionResult> Post([FromBody] ProjetoDto projetoDto)
         {
@@ -36,7 +37,7 @@ namespace GerenciadorTarefasApi.Controllers
 
         }
 
-      
+        [Authorize(Roles = "Admin")]
         [HttpPut("atualizar-projeto/{id}")]
         public async Task<ActionResult> Put(int id, ProjetoDto projetoDto)
         {
@@ -52,19 +53,20 @@ namespace GerenciadorTarefasApi.Controllers
          
         }
 
-        [HttpPut("finalizar-projeto/{id},{confirmacao}/{dataConclusao}")]
-        public async Task<ActionResult> FinalizarProjetoAsync(int id, string confirmacao, DateTime dataConclusao)
+        [Authorize(Roles = "Admin")]
+        [HttpPut("finalizar-projeto/{id}")]
+        public async Task<ActionResult> FinalizarProjetoAsync(int id)
         {
             if (id < 0)
             {
                 return BadRequest();
             }
 
-            await _projetoService.FinalizarProjeto(id, confirmacao, dataConclusao);
+            await _projetoService.FinalizarProjeto(id);
             return NoContent();
         }
 
-        
+        [Authorize(Roles = "Admin")] 
         [HttpDelete("excluir-projeto/{id}")]
         public async Task<ActionResult> Delete(int id)
         {
@@ -79,6 +81,7 @@ namespace GerenciadorTarefasApi.Controllers
  
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("paginacao")]
         public async Task<ActionResult<IEnumerable<Projeto>>> GetProjetos([FromQuery] GerenciadorParameter parameter)
         {
@@ -92,7 +95,9 @@ namespace GerenciadorTarefasApi.Controllers
             return Ok(projetos);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
+        
         public async Task<ActionResult<IEnumerable<Projeto>>> GetTodosProjetos()
         {
             var projetos = await _projetoService.ObterTodosProjetosAsync();
@@ -103,6 +108,7 @@ namespace GerenciadorTarefasApi.Controllers
             return Ok(projetos);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("obter-projeto/{id}")]
         public async Task <ActionResult<Projeto>> GetProjetoPorId(int id)
         {

@@ -2,6 +2,7 @@
 using GerenciadorTarefasApi.Services;
 using GerenciadorTarefasCore.DTO_s;
 using GerenciadorTarefasCore.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,6 +20,7 @@ namespace GerenciadorTarefasApi.Controllers
             _tarefaService = tarefaService;
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task <ActionResult> AdicionarTarefa([FromBody] TarefaDto tarefaDto)
         {
@@ -31,6 +33,7 @@ namespace GerenciadorTarefasApi.Controllers
             return CreatedAtAction(nameof(AdicionarTarefa), new { id = tarefaCriada.TarefaId }, tarefaCriada);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut ("atualizar-tarefa/{id}")]
         public async Task <ActionResult> AtualizarTarefa(int id, TarefaDto tarefaDto)
         {
@@ -43,36 +46,48 @@ namespace GerenciadorTarefasApi.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "User")]
         [HttpPut("iniciar-tarefa/{id}")]
-        public async Task<ActionResult> IniciarTarefa(int id, [FromQuery] string nomeUsuario)
+        public async Task<ActionResult> IniciarTarefa(int id)
         {
-      
+
+            var nomeUsuario = User.Identity?.Name; //Valida o nome do usuário logado para iniciar a tarefa.
+
+            if(nomeUsuario == null)
+            {
+                return Unauthorized("Não foi possível iniciar tarefa.");
+            }
+
             await _tarefaService.IniciarTarefaAsync(id, nomeUsuario);
             return NoContent();
         }
 
-        [HttpPut("cancelar-tarefa/{id}/{confirmacao}")]
-        public async Task<ActionResult> CancelarTarefa(int id, string confirmacao)
+        [Authorize(Roles = "Admin")]
+        [HttpPut("cancelar-tarefa/{id}")]
+        public async Task<ActionResult> CancelarTarefa(int id)
         {
-     
-            await _tarefaService.CancelarTarefaAsync(id, confirmacao);
+            
+            await _tarefaService.CancelarTarefaAsync(id);
             return NoContent();
         }
 
-        [HttpPut ("finalizar-tarefa/{id}/{confirmacao}")]
-        public async Task <ActionResult> FinalizarTarefa(int id, string confirmacao)
+        [Authorize(Roles = "User")]
+        [HttpPut ("finalizar-tarefa/{id}")]
+        public async Task <ActionResult> FinalizarTarefa(int id)
         {
-            if(confirmacao == null)
+           if(id <= 0)
             {
-                return BadRequest();
+                return BadRequest("ID inválido.");
             }
 
-            await _tarefaService.FinalizarTarefaAsync(id, confirmacao);
+            var nomeUsuario = User.Identity?.Name;
+            await _tarefaService.FinalizarTarefaAsync(id, nomeUsuario);
 
             return NoContent();
 
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("excluir-tarefa/{id}")]
         public async Task <ActionResult> ExcluirTarefa(int id)
         {
@@ -81,6 +96,7 @@ namespace GerenciadorTarefasApi.Controllers
             return NoContent();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("paginacao")]
         public async Task<ActionResult<IEnumerable<Tarefa>>> GetTarefasPaginado([FromQuery] GerenciadorParameter parameter)
         {
@@ -94,6 +110,7 @@ namespace GerenciadorTarefasApi.Controllers
             return Ok(tarefas);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Tarefa>>> GetTodosProjetos()
         {
@@ -105,7 +122,7 @@ namespace GerenciadorTarefasApi.Controllers
             return Ok(tarefas);
         }
 
-
+        [Authorize(Roles = "Admin")]
         [HttpGet("obter-pendentes")]
         public async Task <ActionResult<IEnumerable<Tarefa>>> ObterTarefasPendentes()
         {
@@ -117,6 +134,7 @@ namespace GerenciadorTarefasApi.Controllers
             return Ok(tarefasPendentes);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("obter-tarefa/{id}")]
         public async Task <ActionResult<Tarefa>> ObterTarefaPorId(int id)
         {
