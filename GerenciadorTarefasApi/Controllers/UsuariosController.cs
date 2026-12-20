@@ -6,6 +6,7 @@ using GerenciadorTarefasCore.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace GerenciadorTarefasApi.Controllers
 {
@@ -49,6 +50,7 @@ namespace GerenciadorTarefasApi.Controllers
             
         }
 
+        [EnableRateLimiting("login")]
         [HttpPost("login")]
         public async Task<ActionResult<TokenRespostaDto>> Login([FromBody] LoginUsuarioDto loginDTO)
         {

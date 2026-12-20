@@ -10,6 +10,9 @@ using Microsoft.AspNetCore.Identity;
 using GerenciadorTarefasCore.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.RateLimiting;
+using GerenciadorTarefasApi.RateLimitOptions;
+using System.Threading.RateLimiting;
 
 
 
@@ -80,6 +83,33 @@ builder.Services.AddAuthentication(options =>
 
 });
 
+var myOptions = new MyRateLimitOptions();
+
+builder.Configuration.GetSection(MyRateLimitOptions.MyRateLimit).Bind(myOptions);
+
+builder.Services.AddRateLimiter(rateLimiterOptions =>
+{
+    rateLimiterOptions.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+                                        RateLimitPartition.GetFixedWindowLimiter(
+                                                            partitionKey: httpContext.User.Identity?.Name ??
+                                                                          httpContext.Request.Headers.Host.ToString(),
+                                            factory: partition => new FixedWindowRateLimiterOptions
+                                            {
+                                                PermitLimit = myOptions.PermitLimit,
+                                                Window = TimeSpan.FromSeconds(myOptions.Window),
+                                                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                                                QueueLimit = myOptions.QueueLimit
+                                            }));
+
+    rateLimiterOptions.AddFixedWindowLimiter(policyName: "login", options =>
+    {
+        options.PermitLimit = 3;//Número máximo de solicitações permitidas dentro da janela de tempo
+        options.Window = TimeSpan.FromSeconds(30); //Duração da janela de tempo em segundos
+        options.QueueLimit = 0; //Número máximo de solicitações que podem ser enfileiradas quando o limite é atingido
+    });
+
+    rateLimiterOptions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+});
 
 builder.Services.AddAuthorization();
 
@@ -101,6 +131,9 @@ app.UseMiddleware<ExceptionMiddleware>();
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
+
+app.UseRateLimiter();
+
 app.UseAuthorization();
 
 app.MapControllers();
