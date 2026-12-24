@@ -62,12 +62,14 @@ namespace GerenciadorTarefasCore.Models
 
         public void IniciarTarefa(string usuarioId)
         {
-            if (usuarioId == UsuarioId)
+            if (usuarioId == UsuarioId && Status == StatusTarefa.Pendente)
             {
                 Status = StatusTarefa.Em_Andamento;
             }
-            else {
-                throw new InvalidOperationException("Não foi possível iniciar tarefa, usuário não vinculado para esta tarefa");
+            else { 
+
+                throw new InvalidOperationException("Não foi possível iniciar tarefa, usuário não vinculado para esta tarefa ou status inválido");
+
             }
 
 
