@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="ApiGerenciadorTarefasUnitTests/ApiGerenciadorTarefasUnitTests.csproj" Id="133522a4-0890-475d-a39f-d82f54b31f8d" />
   <Project Path="GerenciadorTarefasApi/GerenciadorTarefasApi.csproj" />
   <Project Path="GerenciadorTarefasCore/GerenciadorTarefasCore.csproj" />
 </Solution>
